@@ -98,8 +98,7 @@
     .pt-canvas{width:100%;aspect-ratio:1/1;max-width:520px;display:block;margin:0 auto}
     .pt-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
     .pt-card{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--panel);cursor:default}
-    .pt-card:hover,.pt-card:focus-visible{border-color:var(--acc)}
-    .pt-card:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+    .pt-card:hover{border-color:var(--acc)}
     .pt-card h3{margin:0 0 6px;font-size:17px}
     .pt-card p{margin:0;color:var(--muted);font-size:14px}
   </style>
@@ -109,7 +108,7 @@
       <canvas id="pt" class="pt-canvas" aria-hidden="true" data-logo="{{ secure_asset('vendor/splotnikov/logo.svg') }}"></canvas>
       <div class="pt-cards">
         @foreach($how['cards'] as $i => $c)
-        <div class="pt-card" tabindex="0" data-shape="{{ ['agents', 'modern', 'security', 'architecture'][$i] }}"><h3>{{ $c[0] }}</h3><p>{{ $c[1] }}</p></div>
+        <div class="pt-card" data-shape="{{ ['agents', 'modern', 'security', 'architecture'][$i] }}"><h3>{{ $c[0] }}</h3><p>{{ $c[1] }}</p></div>
         @endforeach
       </div>
     </div>

@@ -64,6 +64,16 @@ class SiteTest extends TestCase
         $this->assertStringContainsString('name="_token"', (string) $contact->getContent());
     }
 
+    public function test_how_i_work_cards_are_not_tab_stops_because_they_have_no_action(): void
+    {
+        $html = (string) $this->get('http://splotnikov.dev/')->assertOk()->getContent();
+        $this->assertSame(1, preg_match('#<section class="s tight" id="how">(.*?)</section>#s', $html, $how), 'the home page has the How I work block');
+        $this->assertSame(4, substr_count($how[1], 'class="pt-card"'));
+        $this->assertStringNotContainsString('tabindex', $how[1], 'informational cards carry no tabindex');
+        $js = (string) file_get_contents(dirname(__DIR__, 2).'/public/particles.js');
+        $this->assertStringNotContainsString("'focus'", $js, 'cards cannot take focus, so no focus handler');
+    }
+
     public function test_every_internal_link_resolves(): void
     {
         $pages = ['/', '/cv', '/contact', '/projects', '/toolkit', '/privacy', '/blog', '/nl', '/nl/cv', '/nl/contact', '/nl/projects', '/nl/toolkit', '/nl/privacy'];

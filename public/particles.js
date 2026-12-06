@@ -1,4 +1,4 @@
-// Particle picture: a fixed set of dots that morph into a shape. Starts on our logo; hovering or focusing a card
+// Particle picture: a fixed set of dots that morph into a shape. Starts on our logo; hovering a card
 // morphs the dots into that card's shape. Shapes are sampled from drawn outlines, so one code path handles them all.
 (function () {
   var canvas = document.getElementById('pt');
@@ -99,7 +99,6 @@
   cards.forEach(function (card) {
     var name = card.getAttribute('data-shape');
     card.addEventListener('mouseenter', function () { morph(name); });
-    card.addEventListener('focus', function () { morph(name); });
   });
   logoImg.onload = function () { layout(); if (!raf) raf = requestAnimationFrame(step); };
   var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(layout, 150); });
