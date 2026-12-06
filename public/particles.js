@@ -99,6 +99,8 @@
   cards.forEach(function (card) {
     var name = card.getAttribute('data-shape');
     card.addEventListener('mouseenter', function () { morph(name); });
+    // Touch and pen: a tap morphs like a hover (iOS may fire no emulated mouseenter on a plain div). Passive, so scrolling is untouched.
+    card.addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch' || e.pointerType === 'pen') morph(name); }, { passive: true });
   });
   logoImg.onload = function () { layout(); if (!raf) raf = requestAnimationFrame(step); };
   var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(layout, 150); });

@@ -72,6 +72,9 @@ class SiteTest extends TestCase
         $this->assertStringNotContainsString('tabindex', $how[1], 'informational cards carry no tabindex');
         $js = (string) file_get_contents(dirname(__DIR__, 2).'/public/particles.js');
         $this->assertStringNotContainsString("'focus'", $js, 'cards cannot take focus, so no focus handler');
+        $this->assertStringNotContainsString("'focusin'", $js, 'no focusin listener either');
+        $this->assertStringContainsString("addEventListener('pointerdown'", $js, 'touch taps start the morph');
+        $this->assertStringContainsString("e.pointerType === 'touch'", $js);
     }
 
     public function test_every_internal_link_resolves(): void
