@@ -241,6 +241,31 @@ final class Dutch
         }, $html);
     }
 
+    /**
+     * Toolkit names that are whole English phrases (three words or more) and stay English on the Dutch pages.
+     * Product names, acronym lists and proper names are left out on purpose. Each entry must be a name in Toolkit.
+     */
+    public const ENGLISH_PHRASES = [
+        'LLM orchestration, agent loops',
+        'RAG, embeddings, evaluation sets',
+        'Voice: speech to text, TTS, phone agents',
+        'Design and segmentation',
+        'VPN and monitoring',
+        'Backups and recovery',
+        'Web application testing',
+    ];
+
+    /** WCAG 3.1.2: the demo sidebar labels and the English toolkit phrases keep their English, so they say so. */
+    private static function markEnglish(string $html): string
+    {
+        $html = (string) preg_replace_callback('#<button class="it[^"]*" data-k="[^"]*" type="button">.*?</button>#s', fn (array $m): string => (string) preg_replace('#<(span|small)>#', '<$1 lang="en">', $m[0]), $html);
+        foreach (self::ENGLISH_PHRASES as $phrase) {
+            $html = str_replace('<i class="lt"></i><span>'.e($phrase).'</span>', '<i class="lt"></i><span lang="en">'.e($phrase).'</span>', $html);
+        }
+
+        return $html;
+    }
+
     public static function transform(string $html, string $enPath): string
     {
         $map = self::strings($html);
@@ -262,6 +287,7 @@ final class Dutch
         $html = (string) preg_replace('#<html lang="en"#', '<html lang="nl"', $html, 1);
         // The terminal scene (home page) stays English: mark it for screen readers (WCAG 3.1.2).
         $html = str_replace('<div class="main" id="main">', '<div class="main" id="main" lang="en">', $html);
+        $html = self::markEnglish($html);
         $html = (string) preg_replace('#(<link rel="canonical" href=")[^"]*(")#', '${1}'.$nl.'${2}', $html, 1);
         $html = (string) preg_replace('#(<meta property="og:url" content=")[^"]*(")#', '${1}'.$nl.'${2}', $html, 1);
         $html = str_replace(['content="en_GB"', 'content="nl_NL" />'], ['content="NL_PRIMARY"', 'content="nl_NL" />'], $html);

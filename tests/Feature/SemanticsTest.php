@@ -7,7 +7,9 @@ use DOMElement;
 use DOMXPath;
 use Illuminate\Support\MessageBag;
 use Illuminate\Support\ViewErrorBag;
+use Spdotdev\SplotnikovDev\Dutch;
 use Spdotdev\SplotnikovDev\Tests\TestCase;
+use Spdotdev\SplotnikovDev\Toolkit;
 
 /** What a screen reader gets: unique link names, honest alt text, announced form messages, labelled landmarks, Dutch names on Dutch pages. */
 class SemanticsTest extends TestCase
@@ -96,6 +98,41 @@ class SemanticsTest extends TestCase
         $this->assertSame('en', $nl?->getAttribute('lang'), 'Dutch home: terminal scene needs lang="en" (WCAG 3.1.2)');
         $en = $this->page('/')->query('//*[@id="main"]')->item(0);
         $this->assertFalse($en?->hasAttribute('lang'), 'English home: no lang attribute on the scene');
+    }
+
+    public function test_the_demo_sidebar_labels_are_marked_english_on_the_dutch_home_page_only(): void
+    {
+        $nl = $this->page('/nl');
+        $labels = $nl->query('//*[@id="side"]//button/span | //*[@id="side"]//button/small[not(@data-i)]');
+        $this->assertSame(17, $labels->length, 'Dutch home: the sidebar labels are missing');
+        foreach ($labels as $label) {
+            /** @var DOMElement $label */
+            $this->assertSame('en', $label->getAttribute('lang'), 'Dutch home: sidebar label "'.$label->textContent.'" needs lang="en" (WCAG 3.1.2)');
+        }
+        $this->assertFalse($nl->query('//*[@id="side"]//small[@data-i]')->item(0)?->hasAttribute('lang'), 'Dutch home: the translated "now" label stays Dutch');
+        $this->assertSame(0, $this->page('/')->query('//*[@id="side"]//*[@lang]')->length, 'English home: no lang attributes in the sidebar');
+    }
+
+    public function test_english_phrases_in_the_dutch_toolkit_cards_are_marked_english_and_the_english_page_is_unchanged(): void
+    {
+        $names = array_map(fn (array $t): string => $t['name'], array_merge(...array_map(fn (array $g): array => $g['tools'], Toolkit::all())));
+        foreach (Dutch::ENGLISH_PHRASES as $phrase) {
+            $this->assertContains($phrase, $names, "Dutch::ENGLISH_PHRASES holds a phrase that is not a toolkit name: $phrase");
+        }
+        foreach (['/nl/toolkit', '/nl'] as $path) {
+            $x = $this->page($path);
+            foreach (Dutch::ENGLISH_PHRASES as $phrase) {
+                foreach ($x->query('//div[@class="pl"]//span[normalize-space(.)="'.$phrase.'"]') as $span) {
+                    /** @var DOMElement $span */
+                    $this->assertSame('en', $span->getAttribute('lang'), "$path: \"$phrase\" needs lang=\"en\"");
+                }
+            }
+            $this->assertSame(0, $x->query('//div[@class="pl"]//span[@lang and not(@lang="en")]')->length);
+        }
+        $this->assertGreaterThan(0, $this->page('/nl/toolkit')->query('//div[@class="pl"]//span[@lang="en"]')->length);
+        foreach (['/', '/toolkit'] as $path) {
+            $this->assertSame(0, $this->page($path)->query('//div[@class="pl"]//*[@lang]')->length, "$path: English page gained lang attributes");
+        }
     }
 
     public function test_the_dutch_pages_carry_dutch_names_and_the_lang_attribute(): void
