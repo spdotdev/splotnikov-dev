@@ -28,6 +28,8 @@
       @if($list)</ul>@php($list = false)@endif
       @if(str_starts_with($line, '## '))
         <h2>{{ substr($line, 3) }}</h2>
+      @elseif(str_starts_with($line, '```'))
+        <pre tabindex="0"><code>{{ substr($line, 3) }}</code></pre>
       @else
         <p>{!! \Spdotdev\SplotnikovDev\Posts::html($line) !!}</p>
       @endif

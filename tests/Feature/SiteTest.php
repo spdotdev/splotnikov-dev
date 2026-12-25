@@ -492,6 +492,17 @@ class SiteTest extends TestCase
         $this->get('http://splotnikov.dev/sitemap.xml')->assertOk()->assertSee('<urlset', false);
     }
 
+    public function test_a_code_block_in_an_article_keeps_its_lines_and_shows_as_code(): void
+    {
+        $article = (object) ['slug' => 'c', 'title' => 'C', 'summary' => 'S', 'body' => "Before.\r\n\r\n```php\r\n\$a = '<b>';\r\n\r\n    - b();\r\n```\r\n\r\nAfter `x < 1` and **bold**.\n\n```\nopen", 'tags' => [], 'published_at' => null, 'title_nl' => null, 'summary_nl' => null];
+        $post = Posts::fromArticle($article);
+        $this->assertSame(['Before.', "```\$a = '<b>';\n\n    - b();", 'After `x < 1` and **bold**.', '```', 'open'], $post['body']);
+        $this->assertSame('After <code>x &lt; 1</code> and <strong>bold</strong>.', Posts::html($post['body'][2]));
+
+        $html = view('splotnikov::post', ['post' => $post])->render();
+        $this->assertStringContainsString("<pre tabindex=\"0\"><code>\$a = &#039;&lt;b&gt;&#039;;\n\n    - b();</code></pre>", $html);
+    }
+
     /** A form token that is old enough to pass the minimum fill time (3 seconds). */
     private function agedToken(): string
     {

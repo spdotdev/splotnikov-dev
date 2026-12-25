@@ -97,8 +97,17 @@ final class Posts
      */
     public static function fromArticle(object $a): array
     {
-        // One entry per non-empty line: a paragraph, a "## " heading or a "- " list item, as the view renders them.
-        $body = array_values(array_filter(array_map('trim', preg_split('/\R/', (string) $a->body) ?: []), fn (string $l): bool => $l !== ''));
+        // One entry per non-empty line: a paragraph, a "## " heading or a "- " list item, as the view renders them. The
+        // lines between two ``` lines stay together as one entry that starts with ```, with their own line breaks.
+        $body = [];
+        foreach (preg_split('/^```[^\n`]*$\n?(.*?)^```[ \t]*$/ms', str_replace(["\r\n", "\r"], "\n", (string) $a->body), -1, PREG_SPLIT_DELIM_CAPTURE) ?: [] as $i => $part) {
+            if ($i % 2 === 1) {
+                $body[] = '```'.rtrim($part);
+
+                continue;
+            }
+            array_push($body, ...array_values(array_filter(array_map('trim', explode("\n", $part)), fn (string $l): bool => $l !== '')));
+        }
         $date = $a->published_at instanceof \DateTimeInterface ? $a->published_at->format('Y-m-d') : substr((string) ($a->published_at ?? date('Y-m-d')), 0, 10);
 
         return [
@@ -170,11 +179,13 @@ final class Posts
     /**
      * One body line as safe HTML: everything is escaped, then `[text](/path)` becomes a link to a page of this site.
      * Only a path that starts with one slash and holds letters, digits and `-_/#?=%` becomes a link (no scheme, no
-     * `//host`, no quote), so a CMS body can link inside the site and nowhere else.
+     * `//host`, no quote), so a CMS body can link inside the site and nowhere else. `code` and **bold** are shown as such.
      */
     public static function html(string $line): string
     {
-        return (string) preg_replace_callback('~\[([^\[\]]{1,120})\]\((/(?!/)[A-Za-z0-9/_\-#?=%]{0,160})\)~', fn (array $m): string => '<a href="'.$m[2].'">'.$m[1].'</a>', e($line));
+        $html = (string) preg_replace(['~`([^`]+)`~', '~\*\*([^*`]+)\*\*~'], ['<code>$1</code>', '<strong>$1</strong>'], e($line));
+
+        return (string) preg_replace_callback('~\[([^\[\]]{1,120})\]\((/(?!/)[A-Za-z0-9/_\-#?=%]{0,160})\)~', fn (array $m): string => '<a href="'.$m[2].'">'.$m[1].'</a>', $html);
     }
 
     /**
