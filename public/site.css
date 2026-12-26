@@ -534,6 +534,8 @@ nav.top{background:color-mix(in srgb,var(--bg) 94%,transparent)}
 .hero h1.name,.cv-main,.lbl,.cc{overflow-wrap:anywhere}.cv-main{min-width:0}
 @media (max-width:379px){.facts3 b{overflow-wrap:anywhere}}
 h1,h2,h3,p{overflow-wrap:break-word}
-.page pre{background:var(--dark);color:#e8e8e8;border-radius:8px;padding:16px 18px;font:400 0.8125rem/1.6 "Geist Mono",monospace;overflow-x:auto;margin:12px 0 16px}
+.page pre{background:var(--dark);color:#e8e8e8;border-radius:8px;padding:16px 18px;font:400 0.8125rem/1.6 "Geist Mono",monospace;overflow-x:auto;margin:12px 0 16px;border:1px solid transparent}
+:root[data-theme="dark"] .page pre{border-color:#4a4a4a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .page pre{border-color:#4a4a4a}}
 .page code{font:400 .92em "Geist Mono",monospace;background:var(--plate);padding:1px 5px;border-radius:3px}
 .page pre code{font:inherit;background:none;padding:0;overflow-wrap:normal}
